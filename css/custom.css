@@ -1,0 +1,196 @@
+.ais-SearchBox-input{
+    padding-left: 35px !important;
+}
+.algolia-section-parent-container {
+    width: 100%;
+}
+.algolia-section-container {
+    width: 100%;
+    padding: 5px;
+    margin-bottom: 10px;
+	background-color: #fff !important;
+}
+.algolia-section-title {
+	width: 100%;
+    float: left;
+}
+.algolia-section-count {
+    position: relative;
+    float: right;
+    top: -35px;
+	font-size: 16px ! important;
+}
+.algolia-section-content {
+    margin: 5px;
+    padding: 5px;
+    width: 100%;
+    height: 99%;
+}
+.algolia-no-image {
+    min-height: 300px;
+    max-width: 300px;
+    background-color: #f2f2f3
+}
+.algolia-section-show-more-results {
+    width: 100%;
+    background-color: #f2f2f2;
+    text-align: center;
+    border: 1px solid #ccc;
+    margin-bottom: 15px
+}
+.ais-SearchBox-submit,
+.ais-SearchBox-reset {
+	display: none !important;
+}
+.ais-Hits-item, 
+.ais-InfiniteHits-item {
+	padding: 15px;
+	box-shadow: none;
+}
+.menu-algolia-section {
+    visibility: hidden;
+    padding: 10px;
+}
+.menu-algolia-section li {
+    display: inline;
+    padding-right: 10px;
+    text-decoration: none;
+    color: #777;
+}
+.menu-algolia-section li:hover {
+    text-decoration: underline;
+    color: red;
+    cursor: pointer;
+}
+.menu-algolia-section-selected {
+    color: red; 
+    text-decoration: underline !important;
+}
+.mobile-menu-algolia-section {
+    visibility: hidden;
+    margin: 10px 0 10px 0;
+    width: 100%;
+    height: 35px;
+    border: 1px solid #efebeb;
+}
+.mobile-menu-algolia-section-title {
+    visibility: hidden;
+}
+.hidden {
+    display: none ! important;
+}
+.visible {
+    display: inline-block ! important;
+    vertical-align: top;
+}
+.profile-link {
+    text-decoration: none;
+}
+.profile-link:hover {
+    text-decoration: none;
+}
+.profile-image,
+.featured-image {
+	/* border:1px solid #f3f3f3; */
+}
+.search__heading {
+	margin-top: 35px;
+}
+.search-result-sector,
+.search-result-service {
+    border-bottom: 0 !important;
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+}
+.card-feed .card-img img {
+    height: 100%;
+}
+.select-image {
+	color: #fff;
+    background-color: #28a745;
+    border-color: #28a745;
+    display: inline-block;
+    font-weight: 400;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: middle;
+    user-select: none;
+    border: 1px solid transparent;
+    padding: 0.375rem 0.75rem;
+    font-size: 13px;
+    line-height: 1.0;
+    border-radius: 3px;
+    transition: color .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+    cursor: pointer;
+}
+.select-image:hover {
+	color: #fff;
+    background-color: #28a745;
+    border-color: #28a745;
+    display: inline-block;
+    font-weight: 400;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: middle;
+    user-select: none;
+    border: 1px solid transparent;
+    padding: 0.375rem 0.75rem;
+    font-size: 13px;
+    line-height: 1.0;
+    border-radius: 3px;
+    transition: color .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+    cursor: pointer;
+}
+
+.entry-title {
+	color: var(--e-global-color-text);
+    font-family: "Halis R", Sans-serif;
+    font-size: 18px;
+    font-weight: 900;
+	border-bottom: 1px solid red;
+	padding-left: 7px;
+	padding-bottom: 20px;
+	width: 75px;
+}
+
+.search__heading h4 {
+	color: var(--e-global-color-text);
+	font-family: var(--e-global-typography-550b16c-font-family), Sans-serif;
+	font-size: var(--e-global-typography-550b16c-font-size);
+	font-weight: var(--e-global-typography-550b16c-font-weight);
+	line-height: var(--e-global-typography-550b16c-line-height);
+}
+
+.container h5 {
+	color: var(--e-global-color-text);
+	font-family: var(--e-global-typography-550b16c-font-family), Sans-serif;
+	font-size: var(--e-global-typography-550b16c-font-size);
+	font-weight: var(--e-global-typography-550b16c-font-weight);
+	line-height: var(--e-global-typography-550b16c-line-height);
+	border-bottom: 1px solid red;
+	padding-bottom: 20px;
+	width: 75px;
+}
+
+/*
+@media only screen and (min-width: 1000px) {
+	.visible {
+		width: 33%;
+		height: 33%;
+	}
+	.hidden {
+		width: 33%;
+		height: 33%;
+	}
+}
+@media only screen and (max-width: 700px) {
+	.visible {
+		width: 50%;
+		height: 50%;
+	}
+	.hidden {
+		width: 50%;
+		height: 50%;
+	}
+}
+*/
