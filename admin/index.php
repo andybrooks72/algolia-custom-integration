@@ -1,22 +1,14 @@
 <?php
+ini_set( 'memory_limit', '8192M' );
+
 /**
  * WordPress Plugin: algolia-custom-integration
  *
  * Admin Options.
- */
-
-/**
- * Add Algolia settings page.
  *
- * @return void
+ * Display errors
+ * \Algolia\AlgoliaSearch\Log\DebugLogger::enable();
  */
-function add_algolia_options_page() {
-	// Create new top-level menu.
-	add_menu_page( 'Algolia Settings', 'Algolia Settings', 'administrator', 'algolia-settings', 'algolia_settings_page' );
-	// Submenu
-	add_submenu_page( 'algolia-settings', 'Algolia Reindex', 'Algolia Reindex', 'administrator', 'algolia_reindex', 'algolia_reindex_page' );
-}
-add_action( 'admin_menu', 'add_algolia_options_page' );
 
 /**
  * Load WP Media Files for Admin.
@@ -32,6 +24,7 @@ add_action( 'admin_enqueue_scripts', 'load_wp_media_files' );
  * @return void
  */
 function algolia_settings_page() {
+	global $posts;
 
 	// Get all Post Types.
 	$args = array(
@@ -68,6 +61,24 @@ function algolia_settings_page() {
 	$form_updated = false;
 	$form_error = false;
 
+	// Set site type.
+	$site_type = 'remote';
+	switch ( $_GET['page'] ) {
+		case ( 'algolia-settings' ):
+			$site_type = 'remote';
+			break;
+		/*
+		case ( 'algolia-staging' ):
+			$site_type = 'staging';
+			break;
+		case ( 'algolia-live' ):
+			$site_type = 'live';
+			break;
+		*/
+		default:
+			return;
+	}
+
 	// On form submit.
 	if ( is_admin() && ! empty( $_POST['algolia_application_id'] ) ) {
 
@@ -78,27 +89,28 @@ function algolia_settings_page() {
 		$count = ( ! empty( $_POST['algolia_index_post_types_third_party_plugins'] ) ) ? $count + count( $_POST['algolia_index_post_types_third_party_plugins'] ) : $count;
 
 		// Update all settings.
-		update_option( 'algolia_application_id', esc_attr( $_POST['algolia_application_id'], FILTER_SANITIZE_STRING ) );
-		update_option( 'algolia_admin_api_key', esc_attr( $_POST['algolia_admin_api_key'], FILTER_SANITIZE_STRING ) );
-		update_option( 'algolia_search_only_api_key', esc_attr( $_POST['algolia_search_only_api_key'], FILTER_SANITIZE_STRING ) );
-		update_option( 'algolia_index_name', esc_attr( $_POST['algolia_index_name'], FILTER_SANITIZE_STRING ) );
-		update_option( 'algolia_max_post_types_index', (int) $_POST['algolia_max_post_types_index'] );
+		update_option( $site_type . '_algolia_site_url', esc_attr( $_POST['algolia_site_url'], FILTER_SANITIZE_STRING ) );
+		update_option( $site_type . '_algolia_application_id', esc_attr( $_POST['algolia_application_id'], FILTER_SANITIZE_STRING ) );
+		update_option( $site_type . '_algolia_admin_api_key', esc_attr( $_POST['algolia_admin_api_key'], FILTER_SANITIZE_STRING ) );
+		update_option( $site_type . '_algolia_search_only_api_key', esc_attr( $_POST['algolia_search_only_api_key'], FILTER_SANITIZE_STRING ) );
+		update_option( $site_type . '_algolia_index_name', esc_attr( $_POST['algolia_index_name'], FILTER_SANITIZE_STRING ) );
+		update_option( $site_type . '_algolia_max_post_types_index', (int) $_POST['algolia_max_post_types_index'] );
 
 		// Update all images.
-		update_option( 'algolia_noimage_post', esc_attr( $_POST['algolia_noimage_post'], FILTER_SANITIZE_STRING ) );
-		update_option( 'algolia_noimage_page', esc_attr( $_POST['algolia_noimage_page'], FILTER_SANITIZE_STRING ) );
+		update_option( $site_type . '_algolia_noimage_post', esc_attr( $_POST['algolia_noimage_post'], FILTER_SANITIZE_STRING ) );
+		update_option( $site_type . '_algolia_noimage_page', esc_attr( $_POST['algolia_noimage_page'], FILTER_SANITIZE_STRING ) );
 
 		// If user has not exceeded the max post types.
 		if ( (int) $_POST['algolia_max_post_types_index'] >= $count ) {
 			// Update Post post_types.
 			$update_post = ( ! empty( $_POST['algolia_index_post_types_post'] ) ) ? $_POST['algolia_index_post_types_post'] : '';
-			update_option( 'algolia_index_post_types_post', esc_attr( $update_post, FILTER_SANITIZE_STRING ) );
+			update_option( $site_type . '_algolia_index_post_types_post', esc_attr( $update_post, FILTER_SANITIZE_STRING ) );
 			// Update Page post_types.
 			$update_page = ( ! empty( $_POST['algolia_index_post_types_page'] ) ) ? $_POST['algolia_index_post_types_page'] : '';
-			update_option( 'algolia_index_post_types_page', esc_attr( $update_page, FILTER_SANITIZE_STRING ) );
+			update_option( $site_type . '_algolia_index_post_types_page', esc_attr( $update_page, FILTER_SANITIZE_STRING ) );
 			// Update all other post_types.
 			$update_third_party_plugins = ( ! empty( $_POST['algolia_index_post_types_third_party_plugins'] ) ) ? json_encode( $_POST['algolia_index_post_types_third_party_plugins'] ) : '';
-			update_option( 'algolia_index_post_types_third_party_plugins', $update_third_party_plugins );
+			update_option( $site_type . '_algolia_index_post_types_third_party_plugins', $update_third_party_plugins );
 			// Update form progress.
 			$form_updated = true;
 		} else {
@@ -108,9 +120,9 @@ function algolia_settings_page() {
 	}
 	?>
 	<div class="wrap">
-		<h1>Algolia Settings</h1>
+		<h1>Algolia Settings (<?php echo esc_attr( $site_type ); ?>)</h1>
 		<?php
-		// Show notice.
+		// Show ntice.
 		if ( $form_updated ) {
 			admin_notice__updated( 'form_updated' );
 		}
@@ -127,22 +139,28 @@ function algolia_settings_page() {
 					<td colspan = "2" style="padding: 20px 0 0 0;">
 						<h4>1) General settings for API access</h4>
 					</td>
-				</tr>	
+				</tr>
+				<tr>
+					<th>Live Site Url*</th>
+					<td>
+						<input type="text" name="algolia_site_url" value="<?php echo get_option( $site_type . '_algolia_site_url' ); ?>" required><br />( e.g. <?php echo get_site_url(); ?> )
+					</td>
+				</tr>
 				<tr>
 					<th>Application ID*</th>
-					<td><input type="text" name="algolia_application_id" value="<?php echo get_option( 'algolia_application_id' ); ?>" required></td>
+					<td><input type="text" name="algolia_application_id" value="<?php echo get_option( $site_type . '_algolia_application_id' ); ?>"></td>
 				</tr>
 				<tr>
 					<th>Admin API Key*</th>
-					<td><input type="text" name="algolia_admin_api_key" value="<?php echo get_option( 'algolia_admin_api_key' ); ?>" required></td>
+					<td><input type="text" name="algolia_admin_api_key" value="<?php echo get_option( $site_type . '_algolia_admin_api_key' ); ?>"></td>
 				</tr>
 				<tr>
 					<th>Search-Only API Key*</th>
-					<td><input type="text" name="algolia_search_only_api_key" value="<?php echo get_option( 'algolia_search_only_api_key' ); ?>" required></td>
+					<td><input type="text" name="algolia_search_only_api_key" value="<?php echo get_option( $site_type . '_algolia_search_only_api_key' ); ?>"></td>
 				</tr>
 				<tr>
 					<th>Index Name*</th>
-					<td><input type="text" name="algolia_index_name" value="<?php echo get_option( 'algolia_index_name' ); ?>" required></td>
+					<td><input type="text" name="algolia_index_name" value="<?php echo get_option( $site_type . '_algolia_index_name' ); ?>"></td>
 				</tr>
 				<tr>
 					<th>Max. Post Type(s)</th>
@@ -150,13 +168,13 @@ function algolia_settings_page() {
 						<select name="algolia_max_post_types_index">
 							<?php
 							for ( $i = 0; $i < 11; $i++ ) {
-								$selected = ( (int) get_option( 'algolia_max_post_types_index' ) === $i ) ? ' selected="selected" ' : '';
+								$selected = ( (int) get_option( $site_type . '_algolia_max_post_types_index' ) === $i ) ? ' selected="selected" ' : '';
 								echo '<option value="' . $i . '" ' . $selected . '>' . $i . '</option>';
 							}
 							?>
-						</select> How many different Post Types should be indexed?			   
+						</select> How many different Post Types should be indexed?
 					</td>
-				</tr>	
+				</tr>
 				<tr>
 					<td colspan = "2" style="padding: 20px 0 0 0;">
 						<hr />
@@ -171,7 +189,7 @@ function algolia_settings_page() {
 
 				<?php
 				// Get option values for CPT & 3rd party plugins.
-				$options = get_option( 'algolia_index_post_types_third_party_plugins' );
+				$options = get_option( $site_type . '_algolia_index_post_types_third_party_plugins' );
 				$options = json_decode( $options );
 				$options = (array) $options;
 
@@ -206,9 +224,9 @@ function algolia_settings_page() {
 					</th>
 					<td>
 						<?php $checked = ( in_array( $key, $options ) ) ? 'checked' : ''; ?>
-						<input type="checkbox" 
+						<input type="checkbox"
 								name="algolia_index_post_types_third_party_plugins[<?php echo $key; ?>]"
-								value="<?php echo $value; ?>" 
+								value="<?php echo $value; ?>"
 								<?php echo $checked; ?>>
 					</td>
 				</tr>
@@ -227,14 +245,14 @@ function algolia_settings_page() {
 					<td colspan = "2" style="padding: 20px 0 0 0;">
 						<h4>3) Select the Search Result image if Post Type contains no featured image (recommended size: 300 pixels width * 200 pixels height)</h4>
 					</td>
-				</tr>	
+				</tr>
 				<tr>
 					<th>Posts</th>
 					<td>
 						<div style="display:inline-block;">
 							<?php
-							$img_url = ( ! empty( get_option( 'algolia_noimage_post' ) ) )
-									 ? get_option( 'algolia_noimage_post' )
+							$img_url = ( ! empty( get_option( $site_type . '_algolia_noimage_post' ) ) )
+									 ? get_option( $site_type . '_algolia_noimage_post' )
 									 : '../wp-content/plugins/algolia-custom-integration/images/no-image.jpg';
 							?>
 							<img class="posts-noimage" src="<?php echo $img_url; ?>" style="max-height:100px;">
@@ -250,8 +268,8 @@ function algolia_settings_page() {
 					<th>Pages</th>
 					<td>
 						<?php
-						$img_url = ( ! empty( get_option( 'algolia_noimage_page' ) ) )
-								 ? get_option( 'algolia_noimage_page' )
+						$img_url = ( ! empty( get_option( $site_type . '_algolia_noimage_page' ) ) )
+								 ? get_option( $site_type . '_algolia_noimage_page' )
 								 : '../wp-content/plugins/algolia-custom-integration/images/no-image.jpg';
 						?>
 						<img class="pages-noimage" src="<?php echo $img_url; ?>" style="max-height:100px;">
@@ -265,7 +283,7 @@ function algolia_settings_page() {
 					</td>
 				</tr>
 			</table>
-		</form>	
+		</form>
 	</div>
 	<script>
 	var wp_media_dialog_field;
@@ -321,8 +339,16 @@ function algolia_settings_page() {
 			element.parentNode.insertBefore(element.nextElementSibling, element);
 		}
 	}
-	</script>	
+	</script>
 	<?php
+}
+
+/**
+ * Algolia notice.
+ */
+function algolia_notice__error( $message ) {
+	$class = 'notice notice-error is-dismissible';
+	printf( '<div class="%1$s"><p>%2$s</p></div>', esc_attr( $class ), esc_html( $message ) );
 }
 
 /**
@@ -349,20 +375,24 @@ function admin_notice__error( $res ) {
  * @return void
  */
 function algolia_reindex_page() {
+
+	// Get url params.
+	$url_params = ( ! empty( $_REQUEST['page'] ) ) ? explode( '-', $_REQUEST['page'] ) : '';
+
 	// Set default.
 	$update_msg = false;
 
 	// Check if an reindex needs to be run.
-	if ( isset( $_GET['algolia_reindex'] ) ) {
+	if ( ! empty( $_REQUEST['algolia_reindex'] ) ) {
 
 		// Update exclude_post_ids.
-		$algolia_exclude_wp_postids = ( ! empty( $_GET['algolia_exclude_wp_postids'] ) ) ? str_replace( ' ', '', sanitize_textarea_field( wp_unslash( $_GET['algolia_exclude_wp_postids'] ) ) ) : '';
+		$algolia_exclude_wp_postids = ( ! empty( $_REQUEST['algolia_exclude_wp_postids'] ) ) ? str_replace( ' ', '', sanitize_textarea_field( wp_unslash( $_REQUEST['algolia_exclude_wp_postids'] ) ) ) : '';
 
-		if ( get_option( 'algolia_exclude_wp_postids' ) ) {
-			update_option( 'algolia_exclude_wp_postids', $algolia_exclude_wp_postids );
+		if ( get_option( $url_params['1'] . '_algolia_exclude_wp_postids' ) ) {
+			update_option( $url_params['1'] . '_algolia_exclude_wp_postids', $algolia_exclude_wp_postids );
 		} else {
 			if ( ! empty( $algolia_exclude_wp_postids ) ) {
-				add_option( 'algolia_exclude_wp_postids', $algolia_exclude_wp_postids );
+				add_option( $url_params['1'] . '_algolia_exclude_wp_postids', $algolia_exclude_wp_postids );
 			}
 		}
 
@@ -375,7 +405,7 @@ function algolia_reindex_page() {
 
 	?>
 	<div class="wrap">
-		<h1>Algolia Reindex</h1>
+		<h1>Algolia Reindex (<?php echo ( ! empty( $url_params['1'] ) ) ? esc_attr( $url_params['1'] ) : ''; ?>)</h1>
 
 		<div style="height:30px;">
 			<?php
@@ -385,7 +415,7 @@ function algolia_reindex_page() {
 			?>
 		</div>
 
-		<form method="get" action="admin.php?page=algolia_reindex">
+		<form method="post" action="admin.php?page=algolia-reindex">
 
 			<!-- Exclude specific post ids //-->
 			<div style="margin-bottom: 20px;">
@@ -394,7 +424,7 @@ function algolia_reindex_page() {
 					Seperate all post id values using a comma ( eg. 1,2,3 )
 				</div>
 				<div>
-					<textarea name="algolia_exclude_wp_postids"><?php echo esc_attr( get_option( 'algolia_exclude_wp_postids' ) ); ?></textarea>
+					<textarea name="algolia_exclude_wp_postids"><?php echo ( ! empty( $url_params['1'] ) ) ? esc_attr( get_option( $url_params['1'] . '_algolia_exclude_wp_postids' ) ) : ''; ?></textarea>
 				</div>
 			</div>
 
@@ -406,7 +436,7 @@ function algolia_reindex_page() {
 				<div>
 					This will re-index all selected Post Types<br />
 					Note: This may take up to a few minutes to complete.
-					<input type="hidden" name="page" value="algolia_reindex" />
+					<input type="hidden" name="page" value="<?php echo esc_attr( $_REQUEST['page'] ); ?>" />
 					<input type="hidden" name="algolia_reindex" value="true" />
 					<?php submit_button( 'Reindex All Posts' ); ?>
 				</div>
@@ -428,7 +458,24 @@ function algolia_update_posts( $id, WP_Post $post, $update ) {
 	endif;
 	reindex_single_post( $post );
 }
-add_action( 'save_post', 'algolia_update_posts', 10, 3 );
+// Only add on live site.
+if ( site_url() === get_option( 'remote_algolia_site_url' ) ) {
+	add_action( 'save_post', 'algolia_update_posts', 10, 3 );
+}
+
+/**
+ * Strip tags from a string.
+ */
+function strip_all_html_tags( $string, $remove_breaks = false ) {
+	$string = preg_replace( '@<(script|style)[^>]*?>.*?</\\1>@si', '', $string );
+	$string = strip_tags( $string );
+
+	if ( $remove_breaks ) {
+		$string = preg_replace( '/[\r\n\t ]+/', ' ', $string );
+	}
+
+	return trim( $string );
+}
 
 /**
  * Reindex all the posts
@@ -444,7 +491,25 @@ function reindex_algolia_posts( $args = '', $assoc_args = '' ) {
 	// ( you can't connect unless you call this ).
 	create_algolia_instance();
 
-	$index = $algolia->initIndex( get_option( 'algolia_index_name' ) );
+	// Set site type.
+	$site_type = '';
+	switch ( $_GET['page'] ) {
+		case ( 'algolia-reindex' ):
+			$site_type = 'remote';
+			break;
+		/*
+		case ( 'algolia-reindex-staging' ):
+			$site_type = 'staging';
+			break;
+		case ( 'algolia-reindex-live' ):
+			$site_type = 'live';
+			break;
+		*/
+		default:
+			return;
+	}
+
+	$index = $algolia->initIndex( get_option( $site_type . '_algolia_index_name' ) );
 
 	$index->clearObjects()->wait();
 
@@ -454,29 +519,45 @@ function reindex_algolia_posts( $args = '', $assoc_args = '' ) {
 	do {
 		// Get default WP content sections to import.
 		$stack = array(
-			get_option( 'algolia_index_post_types_post' ),
-			get_option( 'algolia_index_post_types_page' ),
+			get_option( $site_type . '_algolia_index_post_types_post' ),
+			get_option( $site_type . '_algolia_index_post_types_page' ),
 		);
 
 		// Get 3rd party plugin content to import.
-		$options = get_option( 'algolia_index_post_types_third_party_plugins' );
+		$options = get_option( $site_type . '_algolia_index_post_types_third_party_plugins' );
 		$options = json_decode( $options );
 		$options = array_values( (array) $options );
 		foreach ( $options as $option ) {
 			array_push( $stack, $option );
 		}
 
+		// Get list of Yoast noindex postIds.
+		$yoast_noindex = $wpdb->get_results(
+			$wpdb->prepare( "select object_id from {$wpdb->prefix}yoast_indexable where is_robots_noindex = %d and object_id !=''", 1 )
+		);
+
+		// Include the Yoast noIndex wp_postids.
+		$noindex_ids = get_option( $site_type . '_algolia_exclude_wp_postids' );
+		if ( ! empty( $yoast_noindex ) ) {
+			foreach ( $yoast_noindex as $key => $val ) {
+				if ( ! stristr( $noindex_ids, $val->object_id ) ) {
+					$noindex_ids = ( empty( $noindex_ids ) ) ? $val->object_id : $noindex_ids . ',' . $val->object_id;
+				}
+			}
+			update_option( $site_type . '_algolia_exclude_wp_postids', $noindex_ids );
+		}
+
 		// Run Query.
 		$posts = new WP_Query(
 			array(
-				'post_status'    => 'publish',
-				'posts_per_page' => 100,
-				'paged'          => $paged,
 				'post_type'      => $stack,
+				'post_status'    => 'publish',
+				'posts_per_page' => 150, // -1.
+				'paged'          => $paged,
+				'post__not_in'   => explode( ',', get_option( $site_type . '_algolia_exclude_wp_postids' ) ),
 				'orderby'        => array(
 					'ID' => 'ASC',
 				),
-				'post__not_in'   => explode( ',', get_option( 'algolia_exclude_wp_postids' ) ),
 			)
 		);
 
@@ -484,113 +565,135 @@ function reindex_algolia_posts( $args = '', $assoc_args = '' ) {
 			break;
 		}
 
-		$records        = array();
-		$delete_records = array();
+		$noindex            = array();
+		$records            = array();
+		$delete_records     = array();
+		$exclude_wp_postids = explode( ',', get_option( $site_type . '_algolia_exclude_wp_postids' ) );
 
 		foreach ( $posts->posts as $post ) {
 
-			/* Get featured image */
-			$post->featured_image = wp_get_attachment_image_src( get_post_thumbnail_id( $post->ID ), 'medium' );
+			if ( in_array( $post->post_type, $stack ) ) {
 
-			/* Get postmeta data */
-			$postmeta_data = $wpdb->get_results(
-				$wpdb->prepare( "select * from {$wpdb->prefix}postmeta where post_id = %s", $post->ID )
-			);
+				// Skip any Post(s) we don't want to index.
+				if ( in_array( $post->ID, $exclude_wp_postids ) ) {
+					continue;
+				}
 
-			/* If we have postmeta data */
-			if ( ! empty( $postmeta_data ) ) {
+				// Index public Posts.
+				// ( possible admin option for the future ).
+				$index_restriction = array(
+					'future',
+					'draft',
+					'pending',
+					'trash',
+					'auto-draft',
+					'private',
+				);
+				if ( in_array( $post->post_status, $index_restriction ) || post_password_required( $post->ID ) ) {
+					continue;
+				}
 
-				/* Loop postmeta_data */
-				foreach ( $postmeta_data as $key => $value ) {
+				// Get featured image.
+				$post->featured_image = wp_get_attachment_image_src( get_post_thumbnail_id( $post->ID ), 'medium' );
 
-					/* Get user profile image */
-					if ( 'profile_image' === $value->meta_key ) {
-						$post->profile_image = wp_get_attachment_image( $value->meta_value, 'medium' );
-					}
-					/* Get user phone number */
-					if ( 'contact-number' === $value->meta_key ) {
-						$post->phone_number = $value->meta_value;
-					}
-					/* Get user email address */
-					if ( 'email-address' === $value->meta_key ) {
-						$post->email = $value->meta_value;
-					}
-					/* Get job title */
-					if ( 'job-title' === $value->meta_key ) {
-						$post->job_title = $value->meta_value;
-					}
-					/* Get region */
-					if ( 'region' === $value->meta_key ) {
-						$post->region = $value->meta_value;
-					}
-					/* Get linkedin profile url */
-					if ( 'linkedin-profile' === $value->meta_key ) {
-						$post->linkedin_profile = $value->meta_value;
-					}
+				// Get postmeta data.
+				$postmeta_data = $wpdb->get_results(
+					$wpdb->prepare( "select * from {$wpdb->prefix}postmeta where post_id = %s", $post->ID )
+				);
 
-					/* Get Elementor data */
-					if ( '_elementor_data' === $value->meta_key ) {
-						$post->elementor_data = Elementor\Plugin::instance()->frontend->get_builder_content( $post->ID );
-						$post->elementor_data = substr( strip_tags( $post->elementor_data ), 0, 2500 );
+				// If we have postmeta data.
+				if ( ! empty( $postmeta_data ) ) {
+
+					// Loop postmeta_data.
+					foreach ( $postmeta_data as $key => $value ) {
+
+						// Get user profile image.
+						if ( 'profile_image' === $value->meta_key ) {
+							$post->profile_image = wp_get_attachment_image( $value->meta_value, 'medium' );
+						}
+						// Get user phone number.
+						if ( 'contact-number' === $value->meta_key ) {
+							$post->phone_number = $value->meta_value;
+						}
+						// Get user email address.
+						if ( 'email-address' === $value->meta_key ) {
+							$post->email = $value->meta_value;
+						}
+						// Get job title.
+						if ( 'job-title' === $value->meta_key ) {
+							$post->job_title = $value->meta_value;
+						}
+						// Get region.
+						if ( 'region' === $value->meta_key ) {
+							$post->region = $value->meta_value;
+						}
+						// Get linkedin profile url.
+						if ( 'linkedin-profile' === $value->meta_key ) {
+							$post->linkedin_profile = $value->meta_value;
+						}
+
+						// Get Elementor data.
+						if ( '_elementor_data' === $value->meta_key ) {
+							$post->elementor_data = \Elementor\Plugin::instance()->frontend->get_builder_content( $post->ID );
+							$post->elementor_data = substr( strip_tags( $post->elementor_data ), 0, 2500 );
+						}
 					}
 				}
-			}
 
-			/* Get post url */
-			$post->guid = get_permalink( $post->ID );
+				// Get post url.
+				$post->guid = get_permalink( $post->ID );
 
-			/* Get taxonomy terms */
-			$taxonomy_data = $wpdb->get_results(
-				$wpdb->prepare(
-					"SELECT {$wpdb->prefix}term_relationships.object_id, {$wpdb->prefix}term_taxonomy.term_taxonomy_id, {$wpdb->prefix}term_taxonomy.taxonomy, {$wpdb->prefix}terms.name   
-					FROM {$wpdb->prefix}term_relationships 
-					LEFT JOIN {$wpdb->prefix}term_taxonomy ON {$wpdb->prefix}term_relationships.term_taxonomy_id = {$wpdb->prefix}term_taxonomy.term_taxonomy_id
-					LEFT JOIN {$wpdb->prefix}terms ON {$wpdb->prefix}term_taxonomy.term_id = {$wpdb->prefix}terms.term_id
-					WHERE {$wpdb->prefix}term_relationships.object_id = %s",
-					$post->ID
-				)
-			);
+				// Get taxonomy terms.
+				$taxonomy_data = $wpdb->get_results(
+					$wpdb->prepare(
+						"SELECT {$wpdb->prefix}term_relationships.object_id, {$wpdb->prefix}term_taxonomy.term_taxonomy_id, {$wpdb->prefix}term_taxonomy.taxonomy, {$wpdb->prefix}terms.name
+						FROM {$wpdb->prefix}term_relationships
+						LEFT JOIN {$wpdb->prefix}term_taxonomy ON {$wpdb->prefix}term_relationships.term_taxonomy_id = {$wpdb->prefix}term_taxonomy.term_taxonomy_id
+						LEFT JOIN {$wpdb->prefix}terms ON {$wpdb->prefix}term_taxonomy.term_id = {$wpdb->prefix}terms.term_id
+						WHERE {$wpdb->prefix}term_relationships.object_id = %s",
+						$post->ID
+					)
+				);
 
-			/* If we have taxonomy data */
-			if ( ! empty( $taxonomy_data ) ) {
-				/* Json encode the taxonomy data */
-				$post->taxonomy_data = json_encode( $taxonomy_data );
-			}
+				// If we have taxonomy data.
+				if ( ! empty( $taxonomy_data ) ) {
+					// Json encode the taxonomy data.
+					$post->taxonomy_data = json_encode( $taxonomy_data );
+				}
 
-			if ( ! empty( $assoc_args['verbose'] ) ) {
-				// WP_CLI::line( 'Serializing [' . $post->post_title . ']' );
-			}
+				if ( ! empty( $assoc_args['verbose'] ) ) {
+					// WP_CLI::line( 'Serializing [' . $post->post_title . ']' );
+				}
 
-			/*
-			  1. Strip HTML tags
-			  2. Replace line breaks
-			  3. Algolia free accounts only permit total filesize 10000
-				( so we need to restrict the page content to the first 8500 characters )
-			 */
-			$post->post_content = str_replace( array( "\r", "\n" ), '', $post->post_content );
-			$post->post_content = preg_replace( '/\[elementor-(.+)\]/sU', '', $post->post_content );
-			$post->post_content = substr( strip_tags( $post->post_content ), 0, 2500 );
+				//  1. Strip HTML tags.
+				//  2. Replace line breaks.
+				//  3. Algolia free accounts only permit total filesize 10000.
+				//	( so we need to restrict the page content to the first 8500 characters ).
+				$post->post_content = str_replace( array( "\r", "\n" ), '', $post->post_content );
+				$post->post_content = preg_replace( '/\[elementor-(.+)\]/sU', '', $post->post_content );
+				$post->post_content = substr( strip_tags( $post->post_content ), 0, 2500 );
 
-			/* If the total characters for all fields in this Post exceed 8500
-			   ( including all CPT fields, etc ) then dont record this post */
-			if ( count_array_chars( $post ) > 8500 ) {
-				continue;
-			}
+				// If the total characters for all fields in this Post exceed 8500.
+				// including all CPT fields, etc ) then dont record this post.
+				if ( count_array_chars( $post ) > 8500 ) {
+					continue;
+				}
 
-			// Record
-			$record = (array) apply_filters( 'post_to_record', $post );
+				// Record.
+				$record = (array) apply_filters( 'post_to_record', $post );
 
-			if ( ! isset( $record['objectID'] ) ) {
-				$record['objectID'] = implode( '#', array( $post->post_type, $post->ID ) );
-			}
+				if ( ! isset( $record['objectID'] ) ) {
+					$record['objectID'] = implode( '#', array( $post->post_type, $post->ID ) );
+				}
 
-			/* If post status is publish, add record to records array */
-			if ( 'publish' === $post->post_status ) {
-				$records[] = $record;
-				$count++;
-			} else {
-				$delete_records[] = $record['objectID'];
-				$count++;
+				// If post status is publish, add record to records array.
+				if ( 'publish' === $post->post_status ) {
+					$records[] = $record;
+					$count++;
+				} else {
+					$delete_records[] = $record['objectID'];
+					$count++;
+				}
 			}
 		}
 
@@ -640,8 +743,26 @@ function count_array_chars( $post ) {
 function reindex_single_post( $post = '' ) {
 	global $algolia, $wpdb;
 
+	// Set site type.
+	$site_type = '';
+	switch ( $_REQUEST['page'] ) {
+		case ( 'algolia-reindex' ):
+			$site_type = 'remote';
+			break;
+		/*
+		case ( 'algolia-reindex-staging' ):
+			$site_type = 'staging';
+			break;
+		case ( 'algolia-reindex-live' ):
+			$site_type = 'live';
+			break;
+		*/
+		default:
+			return;
+	}
+
 	// Algolia excluded post ids.
-	$algolia_exclude_wp_postids = explode( ',', get_option( 'algolia_exclude_wp_postids' ) );
+	$algolia_exclude_wp_postids = explode( ',', get_option( $site_type . '_algolia_exclude_wp_postids' ) );
 
 	// If single post id is in the aloglia exclude post ids array, lets stop here.
 	foreach ( $algolia_exclude_wp_postids as $key => $val ) {
@@ -654,10 +775,26 @@ function reindex_single_post( $post = '' ) {
 	// ( you can't connect unless you call this ).
 	create_algolia_instance();
 
-	$index = $algolia->initIndex( get_option( 'algolia_index_name' ) );
+	$index = $algolia->initIndex( get_option( $site_type . '_algolia_index_name' ) );
 
 	/* Algolia free accounts only permit total filesize 10000 */
 	if ( ! $post || 9000 < strlen( $post->post_content ) ) {
+		return;
+	}
+
+	/*
+	 * Ideally, we only want to index public Posts.
+	 * We may add this as an option in the future.
+	 */
+	$index_restriction = array(
+		'future',
+		'draft',
+		'pending',
+		'trash',
+		'auto-draft',
+		'private',
+	);
+	if ( in_array( $post->post_status, $index_restriction ) || post_password_required( $post->ID ) ) {
 		return;
 	}
 
@@ -716,8 +853,8 @@ function reindex_single_post( $post = '' ) {
 	/* Get taxonomy terms */
 	$taxonomy_data = $wpdb->get_results(
 		$wpdb->prepare(
-			"SELECT {$wpdb->prefix}term_relationships.object_id, {$wpdb->prefix}term_taxonomy.term_taxonomy_id, {$wpdb->prefix}term_taxonomy.taxonomy, {$wpdb->prefix}terms.name 
-			FROM {$wpdb->prefix}term_relationships 
+			"SELECT {$wpdb->prefix}term_relationships.object_id, {$wpdb->prefix}term_taxonomy.term_taxonomy_id, {$wpdb->prefix}term_taxonomy.taxonomy, {$wpdb->prefix}terms.name
+			FROM {$wpdb->prefix}term_relationships
 			LEFT JOIN {$wpdb->prefix}term_taxonomy ON {$wpdb->prefix}term_relationships.term_taxonomy_id = {$wpdb->prefix}term_taxonomy.term_taxonomy_id
 			LEFT JOIN {$wpdb->prefix}terms ON {$wpdb->prefix}term_taxonomy.term_id = {$wpdb->prefix}terms.term_id
 			WHERE {$wpdb->prefix}term_relationships.object_id = %s",
@@ -755,7 +892,11 @@ function reindex_single_post( $post = '' ) {
 
 	/* If post status is publish, update record */
 	if ( 'publish' === $post->post_status ) {
-		$index->saveObject( $record );
+		try {
+			$index->saveObject( $record );
+		} catch ( Throwable $t ) {
+			// Handle exception
+		}
 	} else {
 		/* Else, delete record */
 		$index->deleteObject( $record['objectID'] );

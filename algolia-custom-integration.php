@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Algolia Custom Integration
  * Description:       Add Algolia Search To The Website
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 5.2
  * Requires PHP:      7.2
  * Tested up to:      6.3
@@ -25,11 +25,9 @@
  * Display: https://www.algolia.com/doc/guides/getting-started/quick-start/tutorials/quick-start-with-the-api-client/php/?client=php
  */
 
-/*
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
-*/
+// ini_set( 'display_errors', 1 );
+// ini_set( 'display_startup_errors', 1 );
+// error_reporting( E_ALL & ~E_NOTICE & ~E_DEPRECATED );
 
 /**
  * If you're using Composer, require the Composer autoload.
@@ -42,23 +40,83 @@ require_once __DIR__ . '/vendor/autoload.php';
 global $algolia;
 
 /**
- * Load admin section.
- * ( loaded when logged into admin area ).
+ * Add Algolia settings page.
+ *
+ * @return void
  */
-if ( is_admin() ) {
-	// Include file.
-	include( 'admin/index.php' );
-	// We dont need to go any further.
-	return;
+function add_algolia_options_page() {
+	// Create new top-level menu.
+	// add_menu_page( 'Algolia Settings', 'Algolia Settings', 'administrator', 'algolia-staging', 'algolia_settings_page' );
+	add_menu_page( 'Algolia Settings', 'Algolia Settings', 'administrator', 'algolia-settings', 'algolia_settings_page' );
+	// Submenu(s).
+	add_submenu_page( 'algolia-settings', 'Settings', 'Settings', 'administrator', 'algolia-settings', 'algolia_settings_page' );
+	if ( site_url() === get_option( 'remote_algolia_site_url' ) ) {
+		add_submenu_page( 'algolia-settings', 'Reindex', 'Reindex', 'administrator', 'algolia-reindex', 'algolia_reindex_page' );
+	}
+	// Staging.
+	// add_submenu_page( 'algolia-staging', 'Staging', 'Staging', 'administrator', 'algolia-staging', 'algolia_settings_page' );
+	// add_submenu_page( 'algolia-staging', 'Staging - reindex', 'Staging - reindex', 'administrator', 'algolia-reindex-staging', 'algolia_reindex_page' );
+	// Live.
+	// add_submenu_page( 'algolia-staging', 'Production', 'Production', 'administrator', 'algolia-live', 'algolia_settings_page' );
+	// add_submenu_page( 'algolia-staging', 'Production - reindex', 'Production - reindex', 'administrator', 'algolia-reindex-live', 'algolia_reindex_page' );
+}
+
+add_action( 'admin_menu', 'add_algolia_options_page' );
+
+/**
+ * Permit access.
+ * If url is not for the search page or admin area, stop here.
+ * Public Pages.
+ *  - search.
+ * Admin Pages.
+ *  - algolia-staging.
+ *  - algolia-reindex-staging.
+ *  - algolia-live.
+ *  - algolia-reindex-live.
+ */
+$url_params = array(
+	'search',
+	'admin.php?page=algolia-settings',
+	'admin.php?page=algolia-reindex',
+	//'admin.php?page=algolia-staging',
+	//'admin.php?page=algolia-reindex-staging',
+	//'admin.php?page=algolia-live',
+	//'admin.php?page=algolia-reindex-live',
+);
+
+function get_current_url() {
+	$protocol = is_ssl() ? 'https://' : 'http://';
+	return ($protocol) . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
+}
+
+if ( str_ireplace( $url_params, '',  get_current_url() ) === get_current_url() ) {
+	// return;
 }
 
 /**
  * Get App ID and Admin API Key from options.
  */
 function create_algolia_instance() {
+
 	// Get the WP Option values ( was ACF values, but ACF is not installed ).
-	$algolia_application_id = get_option( 'algolia_application_id' );
-	$algolia_admin_api_key  = get_option( 'algolia_admin_api_key' );
+	$algolia_application_id = get_option( 'remote_algolia_application_id' );
+	$algolia_admin_api_key  = get_option( 'remote_algolia_admin_api_key' );
+
+	/*
+	// Staging.
+	if ( get_option( 'staging_algolia_site_url' ) === get_site_url() ) {
+		// Get the WP Option values ( was ACF values, but ACF is not installed ).
+		$algolia_application_id = get_option( 'staging_algolia_application_id' );
+		$algolia_admin_api_key  = get_option( 'staging_algolia_admin_api_key' );
+	}
+
+	// Live.
+	if ( get_option( 'live_algolia_site_url' ) === get_site_url() ) {
+		// Get the WP Option values ( was ACF values, but ACF is not installed ).
+		$algolia_application_id = get_option( 'live_algolia_application_id' );
+		$algolia_admin_api_key  = get_option( 'live_algolia_admin_api_key' );
+	}
+	*/
 
 	// Now create the algolia search client.
 	global $algolia;
@@ -66,9 +124,15 @@ function create_algolia_instance() {
 		$algolia_application_id,
 		$algolia_admin_api_key
 	);
-
 }
-add_action( 'acf/init', 'create_algolia_instance' );
+add_action( 'init', 'create_algolia_instance' );
+
+/**
+ * Load admin section.
+ */
+if ( is_admin() ) {
+	include( 'admin/index.php' );
+}
 
 /**
  * Algolia load assets
@@ -91,28 +155,41 @@ function algolia_load_assets() {
 	$client_version         = gmdate( 'ymd-Gis', filemtime( plugin_dir_path( __FILE__ ) . $client ) );
 	$instant_search_version = gmdate( 'ymd-Gis', filemtime( plugin_dir_path( __FILE__ ) . $instant_search ) );
 
-	wp_enqueue_script( 'algolia-client', plugin_dir_url( __FILE__ ) . $client, array(), $client_version, true );
-	wp_enqueue_script( 'algolia-instant-search', plugin_dir_url( __FILE__ ) . $instant_search, array( 'algolia-client' ), $instant_search_version, true );
+	wp_enqueue_script( 'algolia-client', plugin_dir_url( __FILE__ ) . $client, array(), $client_version, false );
+	wp_enqueue_script( 'algolia-instant-search', plugin_dir_url( __FILE__ ) . $instant_search, array( 'algolia-client' ), $instant_search_version, false );
+
+	// Select the site you want to display.
+	// $site_type  = '';
+	// $site_types = array( 'remote' );
+	// foreach ( $site_types as $s ) {
+	// 	if ( site_url() === get_option( $s . '_algolia_site_url' ) ) {
+	// 		$site_type = $s;
+	// 		break;
+	// 	}
+	// }
+
+	// We only need remote for now.
+	$site_type = 'remote';
 
 	$algolia = 'js/algolia-search.js';
-	$algolia .= '?appId=' . get_option( 'algolia_application_id' );
-	$algolia .= '&searchKey=' . get_option( 'algolia_search_only_api_key' );
-	$algolia .= '&indexName=' . get_option( 'algolia_index_name' );
-	$algolia .= '&maxPostTypes=' . get_option( 'algolia_max_post_types_index' );
-	$algolia .= '&noImagePost=' . get_option( 'algolia_noimage_post' );
-	$algolia .= '&noImagePage=' . get_option( 'algolia_noimage_page' );
+	$algolia .= '?appId=' . get_option( $site_type . '_algolia_application_id' );
+	$algolia .= '&searchKey=' . get_option( $site_type . '_algolia_search_only_api_key' );
+	$algolia .= '&indexName=' . get_option( $site_type . '_algolia_index_name' );
+	$algolia .= '&maxPostTypes=' . get_option( $site_type . '_algolia_max_post_types_index' );
+	$algolia .= '&noImagePost=' . get_option( $site_type . '_algolia_noimage_post' );
+	$algolia .= '&noImagePage=' . get_option( $site_type . '_algolia_noimage_page' );
 
-	if ( ! empty( get_option( 'algolia_index_post_types_post' ) ) ) {
-		$algolia .= '&postSection=' . get_option( 'algolia_index_post_types_post' );
+	if ( ! empty( get_option( $site_type . '_algolia_index_post_types_post' ) ) ) {
+		$algolia .= '&postSection=' . get_option( $site_type . '_algolia_index_post_types_post' );
 	}
-	if ( ! empty( get_option( 'algolia_index_post_types_page' ) ) ) {
-		$algolia .= '&pageSection=' . get_option( 'algolia_index_post_types_page' );
+	if ( ! empty( get_option( $site_type . '_algolia_index_post_types_page' ) ) ) {
+		$algolia .= '&pageSection=' . get_option( $site_type . '_algolia_index_post_types_page' );
 	}
-	if ( ! empty( get_option( 'algolia_index_post_types_third_party_plugins' ) ) ) {
-		$algolia .= '&allSections=' . get_option( 'algolia_index_post_types_third_party_plugins' );
+	if ( ! empty( get_option( $site_type . '_algolia_index_post_types_third_party_plugins' ) ) ) {
+		$algolia .= '&allSections=' . get_option( $site_type . '_algolia_index_post_types_third_party_plugins' );
 	}
 
-	wp_enqueue_script( 'algolia-search', plugin_dir_url( __FILE__ ) . $algolia, array(), '1.0.0', true );
+	wp_enqueue_script( 'algolia-search', plugin_dir_url( __FILE__ ) . $algolia, array(), '1.0.0', false );
 
 	// Load CSS.
 	wp_enqueue_style( 'algolia-theme', plugin_dir_url( __FILE__ ) . 'css/satellite-min.css', array(), filemtime( plugin_dir_path( __FILE__ ) . 'css/satellite-min.css' ), false );
@@ -148,7 +225,7 @@ add_filter( 'posts_where', 'algolia_filter_where' );
  * @param string $header the heading type, eg h1, h2 etc...
  * @return html code
  */
-function algolia_search_html( $search_title = 'How can we help you?', $header = 'h4' ) {
+function algolia_search_html( $search_title = 'How can we help you?', $header = 'h2' ) {
 
 	$html  = '<div class="search__heading"><' . $header . '>' . $search_title . '</' . $header . '></div>';
 	$html .= '<div id="searchbox" class="search__search-bar"></div>';

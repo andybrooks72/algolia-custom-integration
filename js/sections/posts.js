@@ -1,15 +1,15 @@
 /* Import functions */
-import { 
-	days_ext, 
-	month_names, 
-	length, 
-	strip, 
-	first_letter_capital 
+import {
+	days_ext,
+	month_names,
+	length,
+	strip,
+	first_letter_capital
 } from '../inc/functions.js';
 
 /* Build posts section */
 export function build_posts_section( ALGOLIA, section, posts, items_in_rows ) {
-	
+
     /* Default content */
     if( posts.length < 1 ) {
         let content = ( document.getElementById( 'algolia-section-'+section ) ) ? document.getElementById( 'algolia-section-'+section ).innerHTML : ''
@@ -17,14 +17,14 @@ export function build_posts_section( ALGOLIA, section, posts, items_in_rows ) {
     }
 
     /* Reverse the array values ( so they start with the word searched for ) */
-    posts.reverse() 
+    posts.reverse()
 
     /* Section title */
 
     let results = ( posts.length == 1 ) ? ' result' : ' results';
 
     let content = '<div class="algolia-section-title container">'
-                + '<h5>' + first_letter_capital( section ) + '</h5>'
+                + '<h3>' + first_letter_capital( section ) + '</h3>'
                 + '<div class="algolia-section-count">'
                 + posts.length + ' ' + results
                 + '</div>'
@@ -33,7 +33,7 @@ export function build_posts_section( ALGOLIA, section, posts, items_in_rows ) {
                 + '<div class="algolia-section-container container">'
                 + '<div class="row">';
 
-    /* Section content */ 
+    /* Section content */
 
     for( let i = 0; i < posts.length; i++ ) {
 
@@ -60,49 +60,49 @@ export function build_posts_section( ALGOLIA, section, posts, items_in_rows ) {
                     /* Assign content based on acf type and data */
                     if ( typeof acf_post_content_result !== 'undefined' ) {
 
-                        if ( acf_type.includes( 'acf/hero-simple' ) && acf_post_content_result.data.text.length > 0 ) {    
+                        if ( acf_type.includes( 'acf/hero-simple' ) && acf_post_content_result.data.text.length > 0 ) {
                             posts[i].post_content = acf_post_content_result.data.text.replace(/<[^>]*>?/gm, '')
                         }
 
-                        if ( acf_type.includes( 'acf/linked-content' ) && acf_post_content_result.data.content_0_text.length > 0 ) {                 
+                        if ( acf_type.includes( 'acf/linked-content' ) && acf_post_content_result.data.content_0_text.length > 0 ) {
                             posts[i].post_content = acf_post_content_result.data.content_0_text.replace(/<[^>]*>?/gm, '')
                         }
 
-                        if ( acf_type.includes( 'acf/image-or-video-and-text' ) && acf_post_content_result.data.text.length > 0 ) {                 
-                            posts[i].post_content = acf_post_content_result.data.text.replace(/<[^>]*>?/gm, '')
-                        } 
-
-                        if ( acf_type.includes( 'acf/hero-client-story' ) && acf_post_content_result.data.text.length > 0 ) {                 
+                        if ( acf_type.includes( 'acf/image-or-video-and-text' ) && acf_post_content_result.data.text.length > 0 ) {
                             posts[i].post_content = acf_post_content_result.data.text.replace(/<[^>]*>?/gm, '')
                         }
-                        
-                        if ( acf_type.includes( 'acf/text' ) && acf_post_content_result.data.text_block_content.length > 0 ) {                 
+
+                        if ( acf_type.includes( 'acf/hero-client-story' ) && acf_post_content_result.data.text.length > 0 ) {
+                            posts[i].post_content = acf_post_content_result.data.text.replace(/<[^>]*>?/gm, '')
+                        }
+
+                        if ( acf_type.includes( 'acf/text' ) && acf_post_content_result.data.text_block_content.length > 0 ) {
                             posts[i].post_content = acf_post_content_result.data.text_block_content.replace(/<[^>]*>?/gm, '')
                         }
 
-                        if ( acf_type.includes( 'acf/two-column-text' ) && acf_post_content_result.data.text.length > 0 ) {                 
+                        if ( acf_type.includes( 'acf/two-column-text' ) && acf_post_content_result.data.text.length > 0 ) {
                             posts[i].post_content = acf_post_content_result.data.text.replace(/<[^>]*>?/gm, '')
                         }
 
-                        if ( acf_type.includes( 'acf/hero-main' ) && acf_post_content_result.data.slides_0_text.length > 0 ) {             
+                        if ( acf_type.includes( 'acf/hero-main' ) && acf_post_content_result.data.slides_0_text.length > 0 ) {
                             posts[i].post_content = acf_post_content_result.data.slides_0_text.replace(/<[^>]*>?/gm, '')
-                        }  
-						
+                        }
+
                     } else {
                         break;
-                    }  
+                    }
                 }
-                catch(err) {}              
+                catch(err) {}
             }
-        } 
+        }
 
         let display_state  = ( i >= items_in_rows ) ? 'hidden' : 'visible';
 
-		let no_image       = ( typeof ALGOLIA[4] === 'undefined' ) 
-						   ? '../wp-content/plugins/algolia-custom-integration/images/no-image.jpg' 
+		let no_image       = ( typeof ALGOLIA[4] === 'undefined' )
+						   ? '../wp-content/plugins/algolia-custom-integration/images/no-image.jpg'
 						   : decodeURIComponent( ALGOLIA[4].noImagePost )
-						   
-		let featured_image = ( posts[i].featured_image[0] ) 
+
+		let featured_image = ( posts[i].featured_image[0] )
 						   ? '<img class="featured-image" src="'+ posts[i].featured_image[0] + '"></img>'
 						   : '<img src="' + no_image + ' "></img>';
 
@@ -112,10 +112,14 @@ export function build_posts_section( ALGOLIA, section, posts, items_in_rows ) {
 		let post_ymd      = post_date[0].split( '-' )
 		let post_date_val = Number( post_ymd[2] ) + days_ext( Number( post_ymd[2] ) ) + ' ' + month_names( Number ( post_ymd[1] ) ) + ' ' + post_ymd[0]
 
-		content += '<div class="algolia-section-'+section+'-' + i + ' aos-init aos-animate ' + display_state + ' col-md-6 col-lg-4" data-aos="fade-up">'        
-				+ '<div class="algolia-section-content">' 
-				+ '<p><a href="' + posts[i].guid + '"><strong>'+ posts[i].post_title + '</strong></a></p>'
-				+ '<p>' + length( strip( posts[i].post_content ) ) + '</p>'               
+		/* Set content */
+		let post_content = ( posts[i].post_excerpt.length !== 0 ) ? posts[i].post_excerpt : '';
+
+		content += '<div class="algolia-section-'+section+'-' + i + ' aos-init aos-animate ' + display_state + ' col-md-6 col-lg-4" data-aos="fade-up">'
+				+ '<div class="algolia-section-content">'
+				+ '<h4><a href="' + posts[i].guid + '"><strong>'+ posts[i].post_title + '</strong></a></h4>'
+				/* + '<p>' + length( strip( posts[i].post_content ) ) + '</p>' */
+				+ '<p>' + length( strip( post_content ) ) + '</p>'
 				+ '</div>'
 				+ '</div>';
     }
@@ -128,7 +132,7 @@ export function build_posts_section( ALGOLIA, section, posts, items_in_rows ) {
     if ( posts.length > items_in_rows ) {
         content += '<div class="col-12 '+section+'-show-more-button">'
 				+ '<button class="algolia-section-show-more-results algolia-section-'+section+'-results">Load more</button>'
-				+ '</div>'    
+				+ '</div>'
     }
 
     content += '</div>'

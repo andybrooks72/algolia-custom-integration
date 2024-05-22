@@ -455,3 +455,7 @@ if ( document.getElementsByClassName( 'menu-algolia-section-all' )[0] !== undefi
 		}															   
 	}
 }
+
+if ( document.getElementById("toplevel_page_algolia-settings") ) {
+	document.getElementById("toplevel_page_algolia-settings").children[1].childNodes[0].remove
+}

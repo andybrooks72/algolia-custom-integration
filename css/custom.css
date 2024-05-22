@@ -14,7 +14,7 @@
 	width: 100%;
     float: left;
 }
-.algolia-section-count {
+.algolia-section-count {[algolia_search]
     position: relative;
     float: right;
     top: -35px;
@@ -25,24 +25,32 @@
     padding: 5px;
     width: 100%;
     height: 99%;
+    border-bottom: 1px solid #BABABA30;
 }
 .algolia-no-image {
     min-height: 300px;
     max-width: 300px;
     background-color: #f2f2f3
 }
-.algolia-section-show-more-results {
-    width: 100%;
-    background-color: #f2f2f2;
+.page-show-more-button,
+.post-show-more-button {
     text-align: center;
-    border: 1px solid #ccc;
-    margin-bottom: 15px
 }
+.page-show-more-button .algolia-section-show-more-results,
+.post-show-more-button .algolia-section-show-more-results {
+    background-color: var(--e-global-color-secondary);
+    text-align: center;
+    margin-top: 1rem;
+    padding: 8px 24px;
+    width: fit-content;
+    border-width: 2px;
+}
+
 .ais-SearchBox-submit,
 .ais-SearchBox-reset {
 	display: none !important;
 }
-.ais-Hits-item, 
+.ais-Hits-item,
 .ais-InfiniteHits-item {
 	padding: 15px;
 	box-shadow: none;
@@ -63,7 +71,7 @@
     cursor: pointer;
 }
 .menu-algolia-section-selected {
-    color: red; 
+    color: red;
     text-decoration: underline !important;
 }
 .mobile-menu-algolia-section {
@@ -77,11 +85,10 @@
     visibility: hidden;
 }
 .hidden {
-    display: none ! important;
+    display: none !important;
 }
 .visible {
-    display: inline-block ! important;
-    vertical-align: top;
+    display: block !important;
 }
 .profile-link {
     text-decoration: none;
@@ -153,7 +160,7 @@
 	width: 75px;
 }
 
-.search__heading h4 {
+.search__heading h2 {
 	color: var(--e-global-color-text);
 	font-family: var(--e-global-typography-550b16c-font-family), Sans-serif;
 	font-size: var(--e-global-typography-550b16c-font-size);
@@ -161,36 +168,33 @@
 	line-height: var(--e-global-typography-550b16c-line-height);
 }
 
-.container h5 {
+.container h3 {
 	color: var(--e-global-color-text);
 	font-family: var(--e-global-typography-550b16c-font-family), Sans-serif;
 	font-size: var(--e-global-typography-550b16c-font-size);
 	font-weight: var(--e-global-typography-550b16c-font-weight);
 	line-height: var(--e-global-typography-550b16c-line-height);
-	border-bottom: 1px solid red;
-	padding-bottom: 20px;
+	border-bottom: 1px solid var(--e-global-color-secondary);
+	padding-bottom: 10px;
 	width: 75px;
 }
 
-/*
-@media only screen and (min-width: 1000px) {
-	.visible {
-		width: 33%;
-		height: 33%;
-	}
-	.hidden {
-		width: 33%;
-		height: 33%;
-	}
+.container h4 {
+	font-family: var(--e-global-typography-550b16c-font-family), Sans-serif;
+	font-size: 1.3em;
+	font-weight: var(--e-global-typography-550b16c-font-weight);
+	line-height: var(--e-global-typography-550b16c-line-height);
+    margin-bottom: 0.25em;
 }
-@media only screen and (max-width: 700px) {
-	.visible {
-		width: 50%;
-		height: 50%;
-	}
-	.hidden {
-		width: 50%;
-		height: 50%;
-	}
+
+.container h4 a[href*="/broker/"] {
+    color: var(--e-global-color-secondary);
 }
-*/
+
+.container h4 a[href*="/customer/"] {
+    color: var(--e-global-color-5c6ecb6);
+}
+
+.container h4 a[href*="/about-us/"] {
+    color: var(--e-global-color-text);
+}

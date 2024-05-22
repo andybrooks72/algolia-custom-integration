@@ -1,16 +1,16 @@
 /* Get days ext ( eg. for 1st, 2nd, 3rd, 4th, etc ) */
 export function days_ext( day ) {
-    if ( day > 3 && day < 21) { 
+    if ( day > 3 && day < 21) {
         return 'th';
     }
     switch ( day % 10 ) {
-      case 1:  
+      case 1:
         return "st";
-      case 2:  
+      case 2:
         return "nd";
-      case 3:  
+      case 3:
         return "rd";
-      default: 
+      default:
         return "th";
     }
 }
@@ -23,7 +23,7 @@ export function month_names( val ) {
 
 /* Set string maximum length */
 export function length( str ) {
-    let max_length = 125;
+    let max_length = 200;
     if ( max_length == str.substring( 0, max_length ).length ) {
         return str.substring( 0, max_length ) + '...';
     } else {
@@ -49,19 +49,19 @@ export function first_letter_capital( str ){
 	let words = str.split("-");
 	/* Capitalize each word in string */
 	words = words.map((word) => {
-		if (word[0]) { 
-			return word[0].toUpperCase() + word.substring(1); 
+		if (word[0]) {
+			return word[0].toUpperCase() + word.substring(1);
 		}
 	}).join("-");
 	/* Split the section words */
 	words = str.split("_");
 	/* Capitalize each word in string */
 	words = words.map((word) => {
-		if (word[0]) { 
-			return word[0].toUpperCase() + word.substring(1); 
+		if (word[0]) {
+			return word[0].toUpperCase() + word.substring(1);
 		}
 	}).join("-");
-	
+
 	/* Return string */
 	return words.replace(/-/gi," ").replace(/_/gi," ");
 }
