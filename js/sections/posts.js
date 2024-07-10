@@ -24,7 +24,7 @@ export function build_posts_section( ALGOLIA, section, posts, items_in_rows ) {
     let results = ( posts.length == 1 ) ? ' result' : ' results';
 
     let content = '<div class="algolia-section-title container">'
-                + '<h3>' + first_letter_capital( section ) + '</h3>'
+                + '<h2>' + first_letter_capital( section ) + '</h2>'
                 + '<div class="algolia-section-count">'
                 + posts.length + ' ' + results
                 + '</div>'
@@ -117,7 +117,7 @@ export function build_posts_section( ALGOLIA, section, posts, items_in_rows ) {
 
 		content += '<div class="algolia-section-'+section+'-' + i + ' aos-init aos-animate ' + display_state + ' col-md-6 col-lg-4" data-aos="fade-up">'
 				+ '<div class="algolia-section-content">'
-				+ '<h4><a href="' + posts[i].guid + '"><strong>'+ posts[i].post_title + '</strong></a></h4>'
+				+ '<a href="' + posts[i].guid + '"><strong>'+ posts[i].post_title + '</strong></a>'
 				/* + '<p>' + length( strip( posts[i].post_content ) ) + '</p>' */
 				+ '<p>' + length( strip( post_content ) ) + '</p>'
 				+ '</div>'
