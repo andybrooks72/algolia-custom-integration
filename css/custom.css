@@ -168,7 +168,7 @@
 	line-height: var(--e-global-typography-550b16c-line-height);
 }
 
-.container h3 {
+.container h2 {
 	color: var(--e-global-color-text);
 	font-family: var(--e-global-typography-550b16c-font-family), Sans-serif;
 	font-size: var(--e-global-typography-550b16c-font-size);
@@ -179,7 +179,7 @@
 	width: 75px;
 }
 
-.container h4 {
+.container a {
 	font-family: var(--e-global-typography-550b16c-font-family), Sans-serif;
 	font-size: 1.3em;
 	font-weight: var(--e-global-typography-550b16c-font-weight);
@@ -187,14 +187,15 @@
     margin-bottom: 0.25em;
 }
 
-.container h4 a[href*="/broker/"] {
+.container a small{
+    font-size: 12px;
+	font-weight: 600;
+}
+
+.container a[href*="/broker/"] {
     color: var(--e-global-color-secondary);
 }
 
-.container h4 a[href*="/customer/"] {
-    color: var(--e-global-color-5c6ecb6);
-}
-
-.container h4 a[href*="/about-us/"] {
+.container a[href*="/customer/"], .container a[href*="/about-us/"] {
     color: var(--e-global-color-text);
 }
