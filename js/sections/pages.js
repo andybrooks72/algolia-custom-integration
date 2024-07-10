@@ -24,7 +24,7 @@ export function build_pages_section( ALGOLIA, section, posts, items_in_rows ) {
     let results = ( posts.length == 1 ) ? ' result' : ' results';
 
     let content = '<div class="algolia-section-title container">'
-                + '<h3 class="elementor-heading-title elementor-size-default">' + first_letter_capital( section ) + '</h3>'
+                + '<h2 class="elementor-heading-title elementor-size-default">' + first_letter_capital( section ) + '</h2>'
 				+ '<div class="elementor-divider">'
 				+ '	<span class="elementor-divider-separator"></span>'
 				+ '</div>'
@@ -41,9 +41,9 @@ export function build_pages_section( ALGOLIA, section, posts, items_in_rows ) {
     for( let i = 0; i < posts.length; i++ ) {
 
         /* Get acf content type to display */
-       let acf_post_content = posts[i].post_content.split( 'wp:')
+        let acf_post_content = posts[i].post_content.split( 'wp:')
 
-       for( let j = 0; j < acf_post_content.length; j++) {
+        for( let j = 0; j < acf_post_content.length; j++) {
 
             if ( j > 0 ) { /* skip the first item in array */
 
@@ -120,7 +120,7 @@ export function build_pages_section( ALGOLIA, section, posts, items_in_rows ) {
 
         content += '<div class="algolia-section-'+section+'-' + i + ' aos-init aos-animate ' + display_state + ' col-md-6 col-lg-4" data-aos="fade-up">'
                 + '<div class="algolia-section-content">'
-                + '<h4><a href="' + posts[i].guid + '">'+ posts[i].post_title + '</a></h4>'
+                + '<a href="' + posts[i].guid + '">'+ posts[i].post_title + (posts[i].guid.includes('/broker/') ? '<small> - For Brokers only</small>' : '') + '</a>'
                 /* + '<p>' + length( strip( posts[i].post_content ) ) + '</p>' */
 			    + '<p>' + length( strip( post_content ) ) + '</p>'
                 + '</div>'
