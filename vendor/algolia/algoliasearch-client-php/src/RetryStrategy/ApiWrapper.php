@@ -208,7 +208,7 @@ final class ApiWrapper implements ApiWrapperInterface
                 $reason = $statusCode >= 500 ? 'Internal Server Error' : 'Unreachable Host';
             }
 
-            throw new RetriableException('Retriable failure on '.$request->getUri()->getHost().': '.$reason, $statusCode);
+            throw new RetriableException('Retriable failure on ' . $request->getUri()->getHost() . ': ' . $reason, $statusCode);
         }
 
         $responseArray = Helpers::json_decode($body, true);
@@ -218,7 +218,7 @@ final class ApiWrapper implements ApiWrapperInterface
         } elseif ($statusCode >= 400) {
             throw new BadRequestException($responseArray['message'], $statusCode);
         } elseif (2 != (int) ($statusCode / 100)) {
-            throw new AlgoliaException($statusCode.': '.$body, $statusCode);
+            throw new AlgoliaException($statusCode . ': ' . $body, $statusCode);
         }
 
         return $responseArray;
@@ -243,6 +243,12 @@ final class ApiWrapper implements ApiWrapperInterface
         $protocolVersion = '1.1'
     ) {
         if (is_array($body)) {
+            // Convert all strings in the array to UTF-8
+            array_walk_recursive($body, function (&$item) {
+                if (is_string($item)) {
+                    $item = mb_convert_encoding($item, 'UTF-8', 'UTF-8');
+                }
+            });
             // Send an empty body instead of "[]" in case there are
             // no content/params to send
             if (empty($body)) {
@@ -250,7 +256,7 @@ final class ApiWrapper implements ApiWrapperInterface
             } else {
                 $body = \json_encode($body, $this->jsonOptions);
                 if (JSON_ERROR_NONE !== json_last_error()) {
-                    throw new \InvalidArgumentException('json_encode error: '.json_last_error_msg());
+                    throw new \InvalidArgumentException('json_encode error: ' . json_last_error_msg());
                 }
             }
         }
@@ -264,6 +270,6 @@ final class ApiWrapper implements ApiWrapperInterface
      */
     private function log($level, $message, array $context = [])
     {
-        $this->logger->log($level, 'Algolia API client: '.$message, $context);
+        $this->logger->log($level, 'Algolia API client: ' . $message, $context);
     }
 }
