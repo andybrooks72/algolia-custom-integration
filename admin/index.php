@@ -664,13 +664,11 @@ function reindex_algolia_posts( $args = '', $assoc_args = '' ) {
 				if ( ! empty( $assoc_args['verbose'] ) ) {
 					// WP_CLI::line( 'Serializing [' . $post->post_title . ']' );
 				}
-
-				//  1. Strip HTML tags.
-				//  2. Replace line breaks.
-				//  3. Algolia free accounts only permit total filesize 10000.
-				//	( so we need to restrict the page content to the first 8500 characters ).
+				// Remove line breaks.
 				$post->post_content = str_replace( array( "\r", "\n" ), '', $post->post_content );
+				// Remove elementor code.
 				$post->post_content = preg_replace( '/\[elementor-(.+)\]/sU', '', $post->post_content );
+				// Limit size due to Algolia restrictions.
 				$post->post_content = substr( strip_tags( $post->post_content ), 0, 2500 );
 
 				// If the total characters for all fields in this Post exceed 8500.
@@ -681,6 +679,8 @@ function reindex_algolia_posts( $args = '', $assoc_args = '' ) {
 
 				// Record.
 				$record = (array) apply_filters( 'post_to_record', $post );
+				// Force encode as UTF-8.
+				$record = mb_convert_encoding( $record, 'UTF-8', 'UTF-8' );
 
 				if ( ! isset( $record['objectID'] ) ) {
 					$record['objectID'] = implode( '#', array( $post->post_type, $post->ID ) );
@@ -889,6 +889,9 @@ function reindex_single_post( $post = '' ) {
 	if ( ! isset( $record['objectID'] ) ) {
 		$record['objectID'] = implode( '#', array( $post->post_type, $post->ID ) );
 	}
+
+	// Force encode as UTF-8.
+	$record = mb_convert_encoding( $record, 'UTF-8', 'UTF-8' );
 
 	/* If post status is publish, update record */
 	if ( 'publish' === $post->post_status ) {
