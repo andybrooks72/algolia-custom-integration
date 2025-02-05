@@ -3,11 +3,11 @@
 /**
  * Plugin Name:       Algolia Custom Integration
  * Description:       Add Algolia Search To The Website
- * Version:           1.0.8
+ * Version:           1.0.9
  * Requires at least: 5.2
  * Requires PHP:      7.2
  * Tested up to:      6.3
- * Author:            JeffL - Illustrate Digital
+ * Author:            Illustrate Digital
  * Author URI:        https://illustrate.digital
  * License:           GPL v3
  * Text Domain:       algolia-custom-integration

@@ -164,17 +164,17 @@ function algolia_settings_page() {
 						$post_types_order[ $key ] = $val;
 					}
 				}
-//				if ( ! empty( $post_types ) ) {
+				//              if ( ! empty( $post_types ) ) {
 					// Add Post/Page as default CPTs.
 					$post_types['post'] = 'post';
 					$post_types['page'] = 'page';
 					// Add all other CPTs.
-					foreach ( $post_types as $key => $val ) {
-						if ( ! in_array( $key, $post_types_order ) ) {
-							$post_types_order[ $key ] = $val;
-						}
+				foreach ( $post_types as $key => $val ) {
+					if ( ! in_array( $key, $post_types_order ) ) {
+						$post_types_order[ $key ] = $val;
 					}
-//				}
+				}
+				//              }
 
 				// Loop for each key / value.
 				foreach ( $post_types_order as $key => $value ) {
@@ -411,7 +411,8 @@ function algolia_reindex_page() {
 			<!-- Exclude specific post ids //-->
 			<div style="margin-bottom: 20px;">
 				<h2>Reindex Settings</h2>
-				<?php /* ?>
+				<?php
+				/* ?>
 				<div>
 					<strong>Exclude Post IDs from Index</strong><br />
 					Seperate all post id values using a comma ( eg. 1,2,3 )
@@ -419,7 +420,8 @@ function algolia_reindex_page() {
 				<div>
 					<textarea name="algolia_exclude_wp_postids"><?php echo esc_attr( get_option( $url_params['2'] . '_algolia_exclude_wp_postids' ) ); ?></textarea>
 				</div>
-				<?php */ ?>
+				<?php */
+				?>
 				<div>
 					<?php $checked = get_option( 'algolia_debug' ) ? ' checked' : null; ?>
 					<input type="checkbox" name="algolia_debug" <?php echo $checked; ?>> Enable debug to screen
@@ -530,7 +532,7 @@ function reindex_algolia_posts( $args = '', $assoc_args = '' ) {
 			$wpdb->prepare( "select object_id from {$wpdb->prefix}yoast_indexable where is_robots_noindex = %d and object_id !=''", 1 )
 		);
 
-		// Reset the noindex_id values. 
+		// Reset the noindex_id values.
 		$noindex_ids = '';
 		update_option( $site_type . '_algolia_exclude_wp_postids', '' );
 		// Loop for each Yoast noindex values.
@@ -557,10 +559,11 @@ function reindex_algolia_posts( $args = '', $assoc_args = '' ) {
 		// Set count for looping every XXX posts.
 		// eg. save 10 posts then loop and save 10 more, etc, etc.
 		$posts_per_page = 300;
-		$counting = 1;
+		$counting       = 1;
+		$ip_count       = count( $index_posts );
 		// Now lets loop every XXX posts.
-		$paged_number = 1;		
-		for( $loop_count = 0; $loop_count <= count( $index_posts ); $loop_count++ ) {
+		$paged_number = 1;
+		for ( $loop_count = 0; $loop_count <= $ip_count; $loop_count++ ) {
 
 			// Run Query.
 			$index_posts = get_posts(
@@ -574,7 +577,7 @@ function reindex_algolia_posts( $args = '', $assoc_args = '' ) {
 						'ID' => 'ASC',
 					),
 				)
-			);	
+			);
 
 			// If no posts stop.
 			if ( empty( $index_posts ) ) {
@@ -664,8 +667,8 @@ function reindex_algolia_posts( $args = '', $assoc_args = '' ) {
 
 							// Get Elementor data - removing as high memory usage.
 							//if ( '_elementor_data' === $value->meta_key ) {
-							//	$index_post->elementor_data = \Elementor\Plugin::instance()->frontend->get_builder_content( $index_post->ID );
-							//	$index_post->elementor_data = substr( strip_tags( $index_post->elementor_data ), 0, 2500 );
+							//  $index_post->elementor_data = \Elementor\Plugin::instance()->frontend->get_builder_content( $index_post->ID );
+							//  $index_post->elementor_data = substr( strip_tags( $index_post->elementor_data ), 0, 2500 );
 							//}
 						}
 					}
@@ -712,6 +715,9 @@ function reindex_algolia_posts( $args = '', $assoc_args = '' ) {
 						echo 'filters ';
 					endif;
 
+					// Force encode as UTF-8.
+					$record = mb_convert_encoding( $record, 'UTF-8', 'UTF-8' );
+
 					if ( ! isset( $record['objectID'] ) ) {
 						$record['objectID'] = implode( '#', array( $index_post->post_type, $index_post->ID ) );
 					}
@@ -735,7 +741,7 @@ function reindex_algolia_posts( $args = '', $assoc_args = '' ) {
 			}
 
 			if ( $debug ) :
-				echo '<strong>Prepping to index posts:</strong> ' . implode( ',', $records_list ) . '<br>';
+				echo '<strong>Prepping to index posts (page: ' . $paged . '):</strong> ' . implode( ',', $records_list ) . '<br>';
 			endif;
 
 			// Save records.
@@ -747,14 +753,13 @@ function reindex_algolia_posts( $args = '', $assoc_args = '' ) {
 
 			// Delete records by Object ID.
 			if ( ! empty( $yoast_noindex ) ) {
-				foreach( $yoast_noindex as $key => $val ) {
+				foreach ( $yoast_noindex as $key => $val ) {
 					$index->deleteObject( 'post#' . $val->object_id );
 					$index->deleteObject( 'page#' . $val->object_id );
 				}
-			}			
-
-			$paged++;
-			$paged_number++;	
+			}
+			++$paged;
+			++$paged_number;
 		}
 
 	endif;
@@ -914,6 +919,9 @@ function reindex_single_post( $post = '' ) {
 	}
 
 	$record = (array) apply_filters( 'post_to_record', $post );
+
+	// Force encode as UTF-8.
+	$record = mb_convert_encoding( $record, 'UTF-8', 'UTF-8' );
 
 	if ( ! isset( $record['objectID'] ) ) {
 		$record['objectID'] = implode( '#', array( $post->post_type, $post->ID ) );
