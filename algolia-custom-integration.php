@@ -44,10 +44,12 @@ global $algolia;
 function add_algolia_options_page() {
 	// Create new top-level menu.
 	add_menu_page( 'Algolia Search', 'Algolia Search', 'manage_options', 'algolia-settings', 'algolia_settings_page', 'dashicons-search' );
+	add_submenu_page( 'algolia-settings', 'Toggle Search Display', 'Toggle Search Display', 'manage_options', 'algolia-toggle-search-display', 'algolia_toggle_search_display_page' );
 	// Only allow reindexing on the actual "live" site.
 	if ( get_option( 'live_algolia_site_url' ) === get_site_url() ) :
 		add_submenu_page( 'algolia-settings', 'Production - reindex', 'Production - reindex', 'manage_options', 'algolia-reindex-live', 'algolia_reindex_page' );
 	endif;
+	
 }
 add_action( 'admin_menu', 'add_algolia_options_page' );
 
@@ -105,6 +107,7 @@ add_action( 'init', 'create_algolia_instance' );
  */
 if ( is_admin() ) {
 	include 'admin/index.php';
+	include 'admin/toggle.php';
 }
 
 /**
